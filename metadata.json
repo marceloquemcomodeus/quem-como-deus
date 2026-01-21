@@ -1,0 +1,7 @@
+{
+  "name": "Quem Como Deus",
+  "description": "Plataforma católica integrada para localização de missas, eventos, paróquias e comunidades, com passaporte do peregrino digital.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
