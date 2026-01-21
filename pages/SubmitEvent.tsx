@@ -248,7 +248,8 @@ const SubmitEvent: React.FC = () => {
                                     <div><label className={labelStyle}>Término (Opcional)</label><input name="endTime" value={formState.endTime} onChange={handleInputChange} type="datetime-local" className={`${inputStyle} px-4 py-3`} /></div>
                                     <div className="md:col-span-2"><label className={labelStyle}>URL da Imagem Ilustrativa</label><input name="image" value={formState.image} onChange={handleInputChange} type="url" placeholder="https://..." className={`${inputStyle} px-4 py-3`} /></div>
                                     <div className="md:col-span-2"><label className={labelStyle}>Mensagem para os Peregrinos</label><textarea name="description" value={formState.description} onChange={handleInputChange} placeholder="Ex: Pedimos que tragam flores..." rows={4} className={`${inputStyle} px-4 py-3`}></textarea></div>
-                                </section>
+                                </div>
+                            </section>
 
                             <div className="space-y-4">
                                 <div className="bg-gold-50 p-5 rounded-2xl border border-gold-100 flex gap-4">
