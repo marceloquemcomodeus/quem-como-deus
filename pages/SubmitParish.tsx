@@ -62,6 +62,15 @@ const SubmitParish: React.FC = () => {
                 return c ? (short ? c.short_name : c.long_name) : '';
             };
 
+            // URL Permanente
+            let permanentUrl = undefined;
+            if (place.photos && place.photos.length > 0) {
+                const photo = place.photos[0];
+                const ref = photo.photo_reference || (photo.json && photo.json.photo_reference);
+                if (ref) permanentUrl = `https://maps.googleapis.com/maps/api/place/photo?maxwidth=800&photoreference=${ref}&key=${apiKey}`;
+                else permanentUrl = photo.getUrl({ maxWidth: 800 });
+            }
+
             setVerifiedLocationData({
                 name: place.name || '',
                 full_address: place.formatted_address || '',
@@ -72,7 +81,7 @@ const SubmitParish: React.FC = () => {
                 longitude: place.geometry.location?.lng() || 0,
                 phone: place.formatted_phone_number,
                 website: place.website,
-                photo_url: place.photos && place.photos.length > 0 ? place.photos[0].getUrl({ maxWidth: 800 }) : undefined,
+                photo_url: permanentUrl,
                 place_id: place.place_id || ''
             });
             setPhoneValue(place.formatted_phone_number || '');

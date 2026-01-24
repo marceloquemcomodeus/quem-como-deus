@@ -10,6 +10,19 @@ import { adminApiService } from '../../services/adminApiService';
 const ITEMS_PER_PAGE = 20;
 const libraries: ("places" | "geometry" | "drawing" | "visualization")[] = ['places'];
 
+// Helper para obter URL permanente da foto
+const getGooglePhotoUrl = (photo: any, apiKey: string) => {
+    // Tenta obter a referência (não documentada oficialmente no JS API, mas presente no objeto)
+    // Se não existir, usa getUrl() que é temporário (melhor que nada)
+    const ref = photo.photo_reference || (photo.json && photo.json.photo_reference);
+    
+    if (ref && apiKey) {
+        return `https://maps.googleapis.com/maps/api/place/photo?maxwidth=800&photoreference=${ref}&key=${apiKey}`;
+    }
+    // Fallback: URL temporária (expira em ~24h)
+    return photo.getUrl({ maxWidth: 800 });
+};
+
 // --- SUBCOMPONENT: SCHEDULE EDITOR ---
 const DAYS_OPTIONS = [
     "Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", 
@@ -146,21 +159,29 @@ const ManageParishes: React.FC = () => {
                 return c ? (short ? c.short_name : c.long_name) : '';
             };
 
-            setEditingParish(prev => ({
-                ...prev,
-                name: prev?.name || place.name,
-                address: place.formatted_address || '',
-                city: extract('administrative_area_level_2') || extract('locality'),
-                state: extract('administrative_area_level_1', true),
-                neighborhood: extract('sublocality_level_1') || extract('political') || extract('neighborhood'),
-                zipCode: extract('postal_code'),
-                lat: place.geometry.location.lat(),
-                lng: place.geometry.location.lng(),
-                placeId: place.place_id,
-                website: place.website || prev?.website,
-                phone: place.formatted_phone_number || prev?.phone,
-                imageUrl: (place.photos && place.photos.length > 0) ? place.photos[0].getUrl({ maxWidth: 800 }) : prev?.imageUrl
-            }));
+            setEditingParish(prev => {
+                // Extração da URL Permanente dentro do callback
+                let photoUrl = prev?.imageUrl;
+                if (place.photos && place.photos.length > 0) {
+                    photoUrl = getGooglePhotoUrl(place.photos[0], apiKey);
+                }
+
+                return {
+                    ...prev,
+                    name: prev?.name || place.name,
+                    address: place.formatted_address || '',
+                    city: extract('administrative_area_level_2') || extract('locality'),
+                    state: extract('administrative_area_level_1', true),
+                    neighborhood: extract('sublocality_level_1') || extract('political') || extract('neighborhood'),
+                    zipCode: extract('postal_code'),
+                    lat: place.geometry.location.lat(),
+                    lng: place.geometry.location.lng(),
+                    placeId: place.place_id,
+                    website: place.website || prev?.website,
+                    phone: place.formatted_phone_number || prev?.phone,
+                    imageUrl: photoUrl
+                };
+            });
         }
     };
 

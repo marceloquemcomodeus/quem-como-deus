@@ -7,7 +7,7 @@ import {
     BookOpen, Search, Image as ImageIcon, UserCog, ClipboardList, Home, Shield,
     Activity, TrendingUp, AlertCircle, Database, Server, Clock, 
     Cpu, Zap, HardDrive, Map, Globe, Building2, MousePointer2, UploadCloud, Timer,
-    FileJson, Hash
+    FileJson, Hash, RefreshCw
 } from 'lucide-react';
 import ManageEvents from './ManageEvents';
 import ManageParishes from './ManageParishes'; 
@@ -19,7 +19,7 @@ import ManageNews from './ManageNews';
 import PendingSubmissions from './PendingSubmissions';
 import AdminLiturgia from './AdminLiturgia';
 import BulkImportLiturgia from './BulkImportLiturgia';
-import BulkImportSanto from './BulkImportSanto'; // Importação do novo componente
+import BulkImportSanto from './BulkImportSanto'; 
 import AdminSanto from './AdminSanto';
 import ManageBanners from './ManageBanners';
 import ManageUsers from './ManageUsers';
@@ -27,6 +27,7 @@ import ManageClergy from './ManageClergy';
 import AuditReport from './AuditReport';
 import BulkImportParishes from './BulkImportParishes';
 import BulkImportSchedules from './BulkImportSchedules';
+import ImageRepair from './ImageRepair'; // Importação do novo componente
 import { useAuth } from '../../contexts/AuthContext';
 import { useData } from '../../contexts/DataContext';
 import { APP_VERSION, LAST_UPDATE } from '../../version';
@@ -436,7 +437,8 @@ const AdminDashboard: React.FC = () => {
                     <NavLink to="/admin/bulk-import" className={({isActive}) => `${navLinkClass} ${isActive ? activeClass : inactiveClass}`}><UploadCloud size={20} /> Importar Locais</NavLink>
                     <NavLink to="/admin/bulk-schedule" className={({isActive}) => `${navLinkClass} ${isActive ? activeClass : inactiveClass}`}><Timer size={20} /> Importar Horários</NavLink>
                     <NavLink to="/admin/bulk-liturgy" className={({isActive}) => `${navLinkClass} ${isActive ? activeClass : inactiveClass}`}><FileJson size={20} /> Importar Liturgia</NavLink>
-                    <NavLink to="/admin/bulk-santo" className={({isActive}) => `${navLinkClass} ${isActive ? activeClass : inactiveClass}`}><Sparkles size={20} /> Importar Santos</NavLink> {/* Novo link adicionado */}
+                    <NavLink to="/admin/bulk-santo" className={({isActive}) => `${navLinkClass} ${isActive ? activeClass : inactiveClass}`}><Sparkles size={20} /> Importar Santos</NavLink>
+                    <NavLink to="/admin/image-repair" className={({isActive}) => `${navLinkClass} ${isActive ? activeClass : inactiveClass}`}><RefreshCw size={20} /> Reparar Imagens</NavLink> {/* Nova Rota */}
                     <NavLink to="/admin/submissions" className={({isActive}) => `${navLinkClass} ${isActive ? activeClass : inactiveClass}`}>
                         <div className="flex items-center justify-between w-full">
                             <span className="flex items-center gap-3"><Bell size={20} /> Solicitações</span>
@@ -514,7 +516,8 @@ const AdminDashboard: React.FC = () => {
                         <Route path="bulk-import" element={<BulkImportParishes />} />
                         <Route path="bulk-schedule" element={<BulkImportSchedules />} />
                         <Route path="bulk-liturgy" element={<BulkImportLiturgia />} />
-                        <Route path="bulk-santo" element={<BulkImportSanto />} /> {/* Nova rota registrada */}
+                        <Route path="bulk-santo" element={<BulkImportSanto />} /> 
+                        <Route path="image-repair" element={<ImageRepair />} /> {/* Rota Nova */}
                         <Route path="static-content" element={<ManageStaticPages />} />
                         <Route path="account-settings" element={<div>Configurações da Conta</div>} />
                     </Routes>

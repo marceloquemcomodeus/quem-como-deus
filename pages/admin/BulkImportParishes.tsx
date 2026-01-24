@@ -139,6 +139,19 @@ const BulkImportParishes: React.FC = () => {
                                         return c ? (short ? c.short_name : c.long_name) : '';
                                     };
 
+                                    // Lógica de URL Permanente para Bulk Import
+                                    let permanentPhotoUrl = undefined;
+                                    if (place.photos && place.photos.length > 0) {
+                                        // Tenta pegar referência da propriedade interna (hacky)
+                                        const photo = place.photos[0];
+                                        const ref = photo.photo_reference || (photo.json && photo.json.photo_reference);
+                                        if (ref) {
+                                            permanentPhotoUrl = `https://maps.googleapis.com/maps/api/place/photo?maxwidth=800&photoreference=${ref}&key=${apiKey}`;
+                                        } else {
+                                            permanentPhotoUrl = photo.getUrl({ maxWidth: 800 });
+                                        }
+                                    }
+
                                     resolve({
                                         ...item,
                                         status: 'found',
@@ -151,7 +164,7 @@ const BulkImportParishes: React.FC = () => {
                                             lat: place.geometry?.location?.lat() || 0,
                                             lng: place.geometry?.location?.lng() || 0,
                                             placeId: place.place_id || '',
-                                            imageUrl: place.photos && place.photos.length > 0 ? place.photos[0].getUrl({ maxWidth: 800 }) : undefined,
+                                            imageUrl: permanentPhotoUrl,
                                             phone: place.formatted_phone_number,
                                             website: place.website
                                         }
