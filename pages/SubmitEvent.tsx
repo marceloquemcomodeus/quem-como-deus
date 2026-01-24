@@ -48,7 +48,7 @@ const SubmitEvent: React.FC = () => {
         }));
     }, [ARCHDIOCESES]);
 
-    // Filtragem Hierárquica
+    // Filtragem Hierárquica Otimizada
     const filteredDios = useMemo(() => selArchId ? DIOCESES.filter(d => d.archdioceseId === selArchId).sort((a,b) => a.name.localeCompare(b.name)) : [], [selArchId, DIOCESES]);
     const filteredParishes = useMemo(() => selDioId ? LOCATIONS.filter(l => l.dioceseId === selDioId && PARISH_TYPES.includes(l.type)).sort((a,b) => a.name.localeCompare(b.name)) : [], [selDioId, LOCATIONS]);
     const filteredComms = useMemo(() => selParishId ? LOCATIONS.filter(l => l.parishId === selParishId).sort((a,b) => a.name.localeCompare(b.name)) : [], [selParishId, LOCATIONS]);
@@ -72,19 +72,16 @@ const SubmitEvent: React.FC = () => {
 
         setIsSaving(true);
         try {
-            // Nova estrutura da tabela 'events' exige parish_id ou community_id
             const eventPayload = {
                 title: formState.title,
                 type: formState.type,
-                // Chaves estrangeiras condicionais
                 parish_id: isCommunityEvent ? null : selParishId,
                 community_id: isCommunityEvent ? selCommId : null,
-                
                 celebrant_id: formState.celebrantId || null,
                 start_time: new Date(formState.startTime).toISOString(),
                 end_time: formState.endTime ? new Date(formState.endTime).toISOString() : null,
                 description: formState.description || null,
-                image_url: formState.image || null, // Novo nome de coluna
+                image_url: formState.image || null,
                 status: 'pending',
                 is_recurring: false,
                 is_banner_featured: false
@@ -97,7 +94,7 @@ const SubmitEvent: React.FC = () => {
                 id: data.id,
                 title: data.title,
                 type: data.type,
-                locationId: finalLocationId, // Para UI local
+                locationId: finalLocationId,
                 parishId: data.parish_id,
                 communityId: data.community_id,
                 startTime: data.start_time,

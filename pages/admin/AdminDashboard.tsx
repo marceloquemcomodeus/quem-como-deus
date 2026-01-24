@@ -6,7 +6,8 @@ import {
     ExternalLink, ArrowUp, CheckCircle, PlusCircle, Newspaper, Bell, Sparkles, 
     BookOpen, Search, Image as ImageIcon, UserCog, ClipboardList, Home, Shield,
     Activity, TrendingUp, AlertCircle, Database, Server, Clock, 
-    Cpu, Zap, HardDrive, Map, Globe, Building2, MousePointer2, UploadCloud, Timer
+    Cpu, Zap, HardDrive, Map, Globe, Building2, MousePointer2, UploadCloud, Timer,
+    FileJson, Hash
 } from 'lucide-react';
 import ManageEvents from './ManageEvents';
 import ManageParishes from './ManageParishes'; 
@@ -17,6 +18,8 @@ import ManageStaticPages from './ManageStaticPages';
 import ManageNews from './ManageNews';
 import PendingSubmissions from './PendingSubmissions';
 import AdminLiturgia from './AdminLiturgia';
+import BulkImportLiturgia from './BulkImportLiturgia';
+import BulkImportSanto from './BulkImportSanto'; // Importação do novo componente
 import AdminSanto from './AdminSanto';
 import ManageBanners from './ManageBanners';
 import ManageUsers from './ManageUsers';
@@ -26,6 +29,7 @@ import BulkImportParishes from './BulkImportParishes';
 import BulkImportSchedules from './BulkImportSchedules';
 import { useAuth } from '../../contexts/AuthContext';
 import { useData } from '../../contexts/DataContext';
+import { APP_VERSION, LAST_UPDATE } from '../../version';
 
 // --- COMPONENTES VISUAIS ---
 
@@ -167,7 +171,10 @@ const SystemHealthPanel = () => {
             </div>
             
             <div className="relative z-10 mt-8 pt-6 border-t border-white/10 text-[10px] text-slate-500 font-mono flex justify-between items-center">
-                <span className="flex items-center gap-2"><div className="w-1.5 h-1.5 bg-blue-500 rounded-full"></div> v2.4.0-stable</span>
+                <span className="flex items-center gap-2">
+                    <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse"></div> 
+                    v{APP_VERSION} <span className="text-slate-600">• {LAST_UPDATE}</span>
+                </span>
                 <span className="flex items-center gap-2">PostgreSQL 15 <Server size={10}/></span>
             </div>
         </div>
@@ -386,7 +393,9 @@ const AdminDashboard: React.FC = () => {
                     <div className="w-12 h-12 bg-gradient-to-br from-primary-800 to-primary-900 rounded-2xl flex items-center justify-center text-gold-400 font-black serif text-2xl shadow-xl shadow-primary-900/20 ring-4 ring-primary-50">Q</div>
                     <div>
                         <h1 className="font-black text-primary-900 text-lg leading-none tracking-tight">Painel Admin</h1>
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Quem Como Deus</p>
+                        <div className="flex items-center gap-2 mt-1">
+                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">v{APP_VERSION}</span>
+                        </div>
                     </div>
                 </div>
                 
@@ -426,6 +435,8 @@ const AdminDashboard: React.FC = () => {
                     </div>
                     <NavLink to="/admin/bulk-import" className={({isActive}) => `${navLinkClass} ${isActive ? activeClass : inactiveClass}`}><UploadCloud size={20} /> Importar Locais</NavLink>
                     <NavLink to="/admin/bulk-schedule" className={({isActive}) => `${navLinkClass} ${isActive ? activeClass : inactiveClass}`}><Timer size={20} /> Importar Horários</NavLink>
+                    <NavLink to="/admin/bulk-liturgy" className={({isActive}) => `${navLinkClass} ${isActive ? activeClass : inactiveClass}`}><FileJson size={20} /> Importar Liturgia</NavLink>
+                    <NavLink to="/admin/bulk-santo" className={({isActive}) => `${navLinkClass} ${isActive ? activeClass : inactiveClass}`}><Sparkles size={20} /> Importar Santos</NavLink> {/* Novo link adicionado */}
                     <NavLink to="/admin/submissions" className={({isActive}) => `${navLinkClass} ${isActive ? activeClass : inactiveClass}`}>
                         <div className="flex items-center justify-between w-full">
                             <span className="flex items-center gap-3"><Bell size={20} /> Solicitações</span>
@@ -502,6 +513,8 @@ const AdminDashboard: React.FC = () => {
                         <Route path="audit-report" element={<AuditReport />} />
                         <Route path="bulk-import" element={<BulkImportParishes />} />
                         <Route path="bulk-schedule" element={<BulkImportSchedules />} />
+                        <Route path="bulk-liturgy" element={<BulkImportLiturgia />} />
+                        <Route path="bulk-santo" element={<BulkImportSanto />} /> {/* Nova rota registrada */}
                         <Route path="static-content" element={<ManageStaticPages />} />
                         <Route path="account-settings" element={<div>Configurações da Conta</div>} />
                     </Routes>

@@ -236,9 +236,10 @@ export interface BlogPost {
 
 export type LiturgicalColor = 'Verde' | 'Branco' | 'Roxo' | 'Vermelho' | 'Rosa' | 'Preto';
 
-export interface Reading { reference: string; text: string; }
-export interface Psalm { reference: string; response: string; text: string; }
-export interface Gospel { acclamation: string; reference: string; text: string; }
+// Tornando 'text' opcional para suportar o novo modo apenas referencial
+export interface Reading { reference: string; text?: string; }
+export interface Psalm { reference: string; response?: string; text?: string; }
+export interface Gospel { acclamation?: string; reference: string; text?: string; }
 
 export interface DailyLiturgy {
   date: string;
@@ -248,16 +249,18 @@ export interface DailyLiturgy {
   psalm: Psalm;
   second_reading: Reading | null;
   gospel: Gospel;
-  reflection: string;
+  reflection?: string; // Opcional/Depreciado
+  external_link?: string; // Novo: Link para CNBB
 }
 
 export interface SaintProfile {
   id: string;
   name: string;
   imageUrls: string[];
-  bio: string;
-  prayer: string;
-  quote: string;
+  bio?: string; // Opcional/Depreciado
+  prayer?: string; // Opcional/Depreciado
+  quote?: string; // Opcional/Depreciado
+  external_link?: string; // Novo: Link para Canção Nova
 }
 
 export interface SaintOfDay {

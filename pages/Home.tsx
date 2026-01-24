@@ -1,6 +1,6 @@
 
 import React, { useState, useMemo } from 'react';
-import { ChevronRight, Sun, BookOpen, Navigation, Book, Music, Scroll, X, Loader2, Sparkles, Heart, Bookmark } from 'lucide-react';
+import { ChevronRight, Sun, BookOpen, Navigation, Book, Music, Scroll, X, Loader2, Sparkles, Heart, Bookmark, ExternalLink } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import EventCard from '../components/EventCard';
 import { useData } from '../contexts/DataContext';
@@ -90,9 +90,9 @@ const Home: React.FC = () => {
   };
 
   return (
-    <div className="space-y-12 pb-12">
+    <div className="space-y-12 pb-12 overflow-x-hidden">
       {/* Hero Section */}
-      <section className="relative bg-primary-900 text-white py-20">
+      <section className="relative bg-primary-900 text-white py-20 overflow-hidden">
         <div className="absolute inset-0 z-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
         <div className="absolute top-0 right-0 -mt-10 -mr-10 w-64 h-64 bg-gold-500 rounded-full blur-3xl opacity-20"></div>
         <div className="absolute bottom-0 left-0 -mb-10 -ml-10 w-64 h-64 bg-primary-500 rounded-full blur-3xl opacity-20"></div>
@@ -165,12 +165,14 @@ const Home: React.FC = () => {
                      </div>
                    </div>
                 ) : currentSaint ? (
-                  <div className="flex items-center gap-4 mb-4">
-                    <img src={currentSaint.imageUrls[0]} alt={currentSaint.name} className="w-16 h-16 rounded-2xl object-cover border-2 border-gold-100 shadow-sm" />
+                  <div className="flex items-start gap-4 mb-4">
+                    <img src={currentSaint.imageUrls[0]} alt={currentSaint.name} className="w-16 h-16 rounded-2xl object-cover border-2 border-gold-100 shadow-sm flex-shrink-0" />
                     <div className="min-w-0">
-                      <h4 className="font-bold text-primary-900 text-sm leading-tight truncate">{currentSaint.name}</h4>
-                      <p className="text-xs text-slate-500 mt-1 line-clamp-2 italic font-serif leading-tight">
-                        {currentSaint.quote || currentSaint.bio.substring(0, 100) + '...'}
+                      {/* Ajustado para line-clamp-3 para permitir mais texto no título */}
+                      <h4 className="font-bold text-primary-900 text-sm leading-tight line-clamp-3">{currentSaint.name}</h4>
+                      {/* Mantido 3 linhas para a bio */}
+                      <p className="text-xs text-slate-500 mt-1 line-clamp-3 italic font-serif leading-relaxed">
+                        {currentSaint.quote || (currentSaint.bio ? (currentSaint.bio.length > 200 ? currentSaint.bio.substring(0, 200) + '...' : currentSaint.bio) : '')}
                       </p>
                     </div>
                   </div>
@@ -182,10 +184,16 @@ const Home: React.FC = () => {
                 )}
                 
                 <div className="mt-auto">
-                  <Link to="/santo-do-dia" className="w-full bg-primary-50 text-primary-700 font-black uppercase text-[10px] tracking-widest py-3 px-4 rounded-xl flex items-center justify-center gap-2 hover:bg-primary-600 hover:text-white transition-all shadow-sm group-hover:shadow-md">
+                  {/* Alterado para link externo */}
+                  <a 
+                    href={currentSaint?.external_link || "https://santo.cancaonova.com/"} 
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full bg-primary-50 text-primary-700 font-black uppercase text-[10px] tracking-widest py-3 px-4 rounded-xl flex items-center justify-center gap-2 hover:bg-primary-600 hover:text-white transition-all shadow-sm group-hover:shadow-md"
+                  >
                     <BookOpen size={14} />
-                    Ver Testemunho
-                  </Link>
+                    Ler Biografia
+                  </a>
                 </div>
               </div>
 
@@ -237,10 +245,15 @@ const Home: React.FC = () => {
                     )}
                     
                     <div className="mt-auto">
-                    <Link to="/liturgia" className="w-full bg-slate-50 text-slate-700 font-black uppercase text-[10px] tracking-widest py-3 px-4 rounded-xl flex items-center justify-center gap-2 hover:bg-primary-900 hover:text-white transition-all shadow-sm group-hover:shadow-md">
-                        <Navigation size={14} />
-                        Ler na Íntegra
-                    </Link>
+                        <a 
+                            href={currentLiturgy?.external_link || "https://www.cnbb.org.br/liturgia-diaria/"}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="w-full bg-slate-50 text-slate-700 font-black uppercase text-[10px] tracking-widest py-3 px-4 rounded-xl flex items-center justify-center gap-2 hover:bg-primary-900 hover:text-white transition-all shadow-sm group-hover:shadow-md"
+                        >
+                            <ExternalLink size={14} />
+                            Ler na Íntegra (CNBB)
+                        </a>
                     </div>
                  </div>
               </div>

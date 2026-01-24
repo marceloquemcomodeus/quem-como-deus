@@ -2,18 +2,18 @@
 import React, { useState, useEffect } from 'react';
 import { useData } from '../../contexts/DataContext';
 import { DailyLiturgy, LiturgicalColor } from '../../types';
-import { Save, Calendar, Eye, AlertCircle, CheckCircle, Loader2, BookOpen, ScrollText, Heart, Sparkles, X, ChevronDown } from 'lucide-react';
+import { Save, Calendar, CheckCircle, AlertCircle, Loader2, Sparkles, BookOpen, ExternalLink, Link as LinkIcon, Info } from 'lucide-react';
 import CalendarGridModal from '../../components/CalendarGridModal';
 import { supabase } from '../../services/supabaseClient';
 
 const emptyLiturgy: Omit<DailyLiturgy, 'date'> = {
     season: 'Tempo Comum',
     liturgical_color: 'Verde',
-    first_reading: { reference: '', text: '' },
-    psalm: { reference: '', response: '', text: '' },
+    first_reading: { reference: '' },
+    psalm: { reference: '' },
     second_reading: null,
-    gospel: { acclamation: '', reference: '', text: '' },
-    reflection: ''
+    gospel: { reference: '' },
+    external_link: ''
 };
 
 const formatDateForInput = (date: Date) => {
@@ -27,6 +27,7 @@ const AdminLiturgia: React.FC = () => {
     const { dailyLiturgies, setDailyLiturgies } = useData();
     const [selectedDate, setSelectedDate] = useState(new Date());
     const [formData, setFormData] = useState<Omit<DailyLiturgy, 'date'>>(emptyLiturgy);
+    
     const [isExisting, setIsExisting] = useState(false);
     const [isCalendarOpen, setIsCalendarOpen] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
@@ -36,7 +37,11 @@ const AdminLiturgia: React.FC = () => {
         const dateKey = formatDateForInput(selectedDate);
         const existing = dailyLiturgies.find(l => l.date === dateKey);
         if (existing) {
-            setFormData({ ...existing, second_reading: existing.second_reading || null });
+            setFormData({ 
+                ...existing, 
+                second_reading: existing.second_reading || null,
+                external_link: existing.external_link || '' 
+            });
             setIsExisting(true);
         } else {
             setFormData(emptyLiturgy);
@@ -44,7 +49,7 @@ const AdminLiturgia: React.FC = () => {
         }
     }, [selectedDate, dailyLiturgies]);
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
         const keys = name.split('.');
 
@@ -54,7 +59,7 @@ const AdminLiturgia: React.FC = () => {
                 const parentObject = prev[parentKey];
                 const newParentValue = (typeof parentObject === 'object' && parentObject !== null)
                     ? { ...parentObject, [childKey]: value }
-                    : { reference: '', text: '', [childKey]: value };
+                    : { reference: value }; // Default para reference
                 
                 return { ...prev, [parentKey]: newParentValue };
             });
@@ -64,17 +69,18 @@ const AdminLiturgia: React.FC = () => {
     };
     
     const handleSave = async () => {
-        if (!formData.first_reading.text || !formData.gospel.text) {
-            alert("Por favor, preencha pelo menos a 1ª Leitura e o Evangelho para publicar.");
+        if (!formData.first_reading.reference || !formData.gospel.reference) {
+            alert("Preencha as referências bíblicas da 1ª Leitura e do Evangelho.");
             return;
         }
 
         setIsSaving(true);
         const dateKey = formatDateForInput(selectedDate);
+        
         const newLiturgy: DailyLiturgy = { 
             date: dateKey, 
             ...formData,
-            second_reading: formData.second_reading?.text ? formData.second_reading : null
+            second_reading: formData.second_reading?.reference ? formData.second_reading : null
         };
         
         try {
@@ -97,8 +103,7 @@ const AdminLiturgia: React.FC = () => {
             setIsExisting(true);
         } catch (err: any) {
             console.error("Erro ao salvar liturgia:", err);
-            const msg = err.message || (typeof err === 'object' ? JSON.stringify(err) : String(err));
-            alert(`Falha no salvamento: ${msg}`);
+            alert(`Falha no salvamento: ${err.message}`);
         } finally {
             setIsSaving(false);
         }
@@ -106,19 +111,10 @@ const AdminLiturgia: React.FC = () => {
 
     const liturgicalColors: LiturgicalColor[] = ['Verde', 'Branco', 'Roxo', 'Vermelho', 'Rosa', 'Preto'];
     const liturgicalSeasons = [
-        'Tempo Comum',
-        'Advento',
-        'Natal',
-        'Quaresma',
-        'Tríduo Pascal',
-        'Páscoa',
-        'Solenidade',
-        'Festa',
-        'Memória'
+        'Tempo Comum', 'Tempo do Advento', 'Tempo do Natal', 'Tempo da Quaresma', 'Tríduo Pascal', 'Tempo da Páscoa'
     ];
 
     const inputClass = "w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-primary-500 outline-none transition-all font-medium shadow-sm";
-    const textareaClass = `${inputClass} font-serif leading-relaxed custom-scrollbar whitespace-pre-wrap min-h-[180px]`;
     const labelClass = "block text-[11px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest";
 
     return (
@@ -136,8 +132,8 @@ const AdminLiturgia: React.FC = () => {
             
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
                 <div>
-                    <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Curadoria de Liturgia</h1>
-                    <p className="text-slate-500 mt-1">Configuração de leituras, salmos e evangelhos diários.</p>
+                    <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Liturgia Diária (Referências)</h1>
+                    <p className="text-slate-500 mt-1">Gestão de referências bíblicas e links oficiais.</p>
                 </div>
                 <button onClick={() => setIsCalendarOpen(true)} className="flex items-center gap-3 bg-white border border-slate-200 px-6 py-3 rounded-2xl shadow-sm hover:shadow-md transition-all active:scale-95 group">
                     <Calendar size={20} className="text-primary-600 group-hover:scale-110 transition-transform" />
@@ -150,31 +146,21 @@ const AdminLiturgia: React.FC = () => {
             </div>
             
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-                <div className="lg:col-span-7 space-y-8">
+                <div className="lg:col-span-8 space-y-8">
                     <div className="bg-white p-8 rounded-3xl shadow-xl border border-slate-200">
                         <div className="flex items-center gap-3 border-b border-slate-100 pb-6 mb-8">
                              <Sparkles className="text-gold-500" />
-                             <h2 className="text-xl font-bold text-slate-800">Calendário e Cor</h2>
+                             <h2 className="text-xl font-bold text-slate-800">Dados do Dia</h2>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="relative">
-                                <label className={labelClass}>Tempo / Celebração (Digite ou Selecione)</label>
-                                <input 
-                                    name="season" 
-                                    value={formData.season} 
-                                    onChange={handleInputChange} 
-                                    type="text" 
-                                    className={`${inputClass} pr-10`} 
-                                    placeholder="Ex: 2ª Semana do Tempo Comum" 
-                                    list="seasons-list"
-                                />
-                                <datalist id="seasons-list">
-                                    {liturgicalSeasons.map(s => <option key={s} value={s} />)}
-                                </datalist>
-                                <ChevronDown className="absolute right-4 top-[38px] text-slate-400 pointer-events-none" size={16} />
+                                <label className={labelClass}>Tempo Litúrgico</label>
+                                <select name="season" value={formData.season} onChange={handleInputChange} className={inputClass}>
+                                    {liturgicalSeasons.map(s => <option key={s} value={s}>{s}</option>)}
+                                </select>
                             </div>
                             <div>
-                                <label className={labelClass}>Cor da Paramentação</label>
+                                <label className={labelClass}>Cor Litúrgica</label>
                                 <select name="liturgical_color" value={formData.liturgical_color} onChange={handleInputChange} className={inputClass}>
                                     {liturgicalColors.map(c => <option key={c} value={c}>{c}</option>)}
                                 </select>
@@ -182,54 +168,51 @@ const AdminLiturgia: React.FC = () => {
                         </div>
                     </div>
 
-                    <div className="space-y-6">
-                        {[
-                            { label: "1ª Leitura", key: "first_reading", icon: <ScrollText size={18}/> },
-                            { label: "Salmo Responsorial", key: "psalm", icon: <Heart size={18}/> },
-                            { label: "2ª Leitura (Domingos/Solenidades)", key: "second_reading", icon: <ScrollText size={18}/> },
-                            { label: "Santo Evangelho", key: "gospel", icon: <Sparkles size={18}/> }
-                        ].map((section) => (
-                            <div key={section.key} className="bg-white p-8 rounded-3xl shadow-lg border border-slate-200">
-                                <div className="flex items-center gap-3 mb-6">
-                                    <div className="bg-primary-50 p-2 rounded-xl text-primary-600">{section.icon}</div>
-                                    <h3 className="font-bold text-slate-800">{section.label}</h3>
-                                </div>
-                                <div className="space-y-4">
-                                    <div>
-                                        <label className={labelClass}>Referência Bíblica</label>
-                                        <input name={`${section.key}.reference`} value={(formData[section.key as keyof typeof formData] as any)?.reference || ''} onChange={handleInputChange} type="text" className={inputClass} placeholder="Ex: Jo 3, 1-10" />
-                                    </div>
-                                    {section.key === 'psalm' && (
-                                         <div>
-                                            <label className={labelClass}>Resposta do Salmo</label>
-                                            <input name="psalm.response" value={formData.psalm.response} onChange={handleInputChange} type="text" className={inputClass} placeholder="Ex: O Senhor é o meu pastor..." />
-                                        </div>
-                                    )}
-                                    {section.key === 'gospel' && (
-                                         <div>
-                                            <label className={labelClass}>Aclamação (Aleluia)</label>
-                                            <input name="gospel.acclamation" value={formData.gospel.acclamation} onChange={handleInputChange} type="text" className={inputClass} placeholder="Ex: Aleluia! A vossa Palavra..." />
-                                        </div>
-                                    )}
-                                    <div>
-                                        <label className={labelClass}>Texto Integral</label>
-                                        <textarea name={`${section.key}.text`} value={(formData[section.key as keyof typeof formData] as any)?.text || ''} onChange={handleInputChange} rows={8} className={textareaClass} placeholder="Cole aqui o texto sagrado..."></textarea>
-                                    </div>
-                                </div>
+                    <div className="bg-white p-8 rounded-3xl shadow-xl border border-slate-200">
+                        <div className="flex items-center gap-3 border-b border-slate-100 pb-6 mb-8">
+                             <BookOpen className="text-primary-600" />
+                             <h2 className="text-xl font-bold text-slate-800">Referências das Leituras</h2>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 gap-6">
+                            <div>
+                                <label className={labelClass}>1ª Leitura (Ref)</label>
+                                <input name="first_reading.reference" value={formData.first_reading.reference} onChange={handleInputChange} type="text" className={inputClass} placeholder="Ex: Is 52, 7-10" />
                             </div>
-                        ))}
-
-                        <div className="bg-white p-8 rounded-3xl shadow-lg border border-slate-200">
-                            <div className="flex items-center gap-3 mb-6">
-                                <div className="bg-gold-50 p-2 rounded-xl text-gold-600"><BookOpen size={18}/></div>
-                                <h3 className="font-bold text-slate-800">Homilia / Reflexão</h3>
+                            <div>
+                                <label className={labelClass}>Salmo Responsorial (Ref)</label>
+                                <input name="psalm.reference" value={formData.psalm.reference} onChange={handleInputChange} type="text" className={inputClass} placeholder="Ex: Sl 97" />
                             </div>
-                            <textarea name="reflection" value={formData.reflection} onChange={handleInputChange} rows={10} className={textareaClass} placeholder="Pequena meditação espiritual sobre os textos de hoje..."></textarea>
+                            <div>
+                                <label className={labelClass}>2ª Leitura (Ref - Opcional)</label>
+                                <input name="second_reading.reference" value={formData.second_reading?.reference || ''} onChange={handleInputChange} type="text" className={inputClass} placeholder="Ex: Hb 1, 1-6" />
+                            </div>
+                            <div>
+                                <label className={labelClass}>Evangelho (Ref)</label>
+                                <input name="gospel.reference" value={formData.gospel.reference} onChange={handleInputChange} type="text" className={inputClass} placeholder="Ex: Jo 1, 1-18" />
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div className="bg-primary-50 p-8 rounded-3xl border border-primary-100">
+                        <div className="flex items-center gap-3 mb-6">
+                             <ExternalLink className="text-primary-700" />
+                             <h2 className="text-lg font-bold text-primary-900">Fonte Oficial (Direitos Autorais)</h2>
+                        </div>
+                        <div>
+                            <label className={labelClass}>Link para Texto na Íntegra (CNBB)</label>
+                            <div className="relative">
+                                <LinkIcon size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                                <input name="external_link" value={formData.external_link} onChange={handleInputChange} type="text" className={`${inputClass} pl-12`} placeholder="https://www.cnbb.org.br/liturgia-diaria/..." />
+                            </div>
+                            <p className="text-xs text-primary-700 mt-2 flex items-center gap-1">
+                                <Info size={12}/> O portal exibirá apenas as referências e direcionará o usuário para este link.
+                            </p>
                         </div>
                     </div>
                 </div>
 
-                <div className="lg:col-span-5 space-y-6">
+                <div className="lg:col-span-4 space-y-6">
                     <div className="sticky top-24 space-y-6">
                         <button 
                             onClick={handleSave} 
@@ -237,38 +220,13 @@ const AdminLiturgia: React.FC = () => {
                             className="w-full group flex items-center justify-center gap-4 bg-primary-600 text-white p-5 rounded-3xl font-black uppercase text-xs tracking-[0.2em] shadow-2xl shadow-primary-600/20 hover:bg-primary-700 transition-all active:scale-95 disabled:opacity-50"
                         >
                             {isSaving ? <Loader2 size={22} className="animate-spin" /> : showSuccess ? <CheckCircle size={22} /> : <Save size={22} />}
-                            {isSaving ? 'Salvando Liturgia...' : showSuccess ? 'Publicado!' : 'Sincronizar no Portal'}
+                            {isSaving ? 'Salvando...' : showSuccess ? 'Publicado!' : 'Salvar Referências'}
                         </button>
-
-                        <div className="bg-slate-900 rounded-[2.5rem] shadow-2xl overflow-hidden border border-white/10">
-                            <div className="p-4 border-b border-white/5 flex items-center justify-between bg-white/5">
-                                <div className="flex items-center gap-2"><Eye size={16} className="text-slate-400" /><h3 className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Vista do Fiel</h3></div>
-                            </div>
-                            <div className="p-8 h-[600px] overflow-y-auto custom-scrollbar bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-fixed">
-                                <div className="space-y-10">
-                                    <div className="text-center mb-6">
-                                        <span className="text-[10px] font-black uppercase bg-white/10 text-white px-3 py-1 rounded-full">{formData.liturgical_color}</span>
-                                        <h4 className="text-white font-serif text-lg mt-2">{formData.season}</h4>
-                                    </div>
-                                    {['first_reading', 'psalm', 'gospel'].map(k => {
-                                        const data = formData[k as keyof typeof formData] as any;
-                                        if (!data?.text) return null;
-                                        return (
-                                            <div key={k} className="text-white font-serif">
-                                                <p className="text-[10px] font-black uppercase text-gold-500 tracking-widest mb-1">{k.replace('_', ' ')}</p>
-                                                <h4 className="text-lg font-bold border-b border-white/10 pb-2 mb-4">{data.reference}</h4>
-                                                <p className="text-sm leading-relaxed opacity-80 whitespace-pre-wrap">{data.text}</p>
-                                            </div>
-                                        )
-                                    })}
-                                    {formData.reflection && (
-                                        <div className="pt-6 border-t border-white/10 italic text-gold-200 font-serif">
-                                            <p className="text-[10px] not-italic font-black uppercase text-slate-400 mb-4">Meditação</p>
-                                            <p className="whitespace-pre-wrap leading-relaxed text-sm">{formData.reflection}</p>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
+                        
+                        <div className="bg-slate-50 p-6 rounded-3xl border border-slate-200 text-center">
+                            <p className="text-xs text-slate-500 font-medium">
+                                Este novo formato reduz o armazenamento de textos e garante conformidade com direitos autorais da CNBB.
+                            </p>
                         </div>
                     </div>
                 </div>

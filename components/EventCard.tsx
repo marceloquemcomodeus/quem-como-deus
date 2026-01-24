@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Calendar, MapPin, Clock, Share2, Bell, User, Heart, Check } from 'lucide-react';
 import { Event } from '../types';
@@ -12,6 +13,7 @@ interface EventCardProps {
 const EventCard: React.FC<EventCardProps> = ({ event, compact = false }) => {
   const { clergy: CLERGY, churchLocations: CHURCH_LOCATIONS } = useData();
   const date = new Date(event.startTime);
+  
   const timeString = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   const dateString = date.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'long' });
   
@@ -22,26 +24,37 @@ const EventCard: React.FC<EventCardProps> = ({ event, compact = false }) => {
 
   useEffect(() => {
     try {
-        const checkins: string[] = JSON.parse(window.localStorage.getItem('qcd-checkins') || '[]');
-        setIsCheckedIn(checkins.includes(event.id));
+        const stored = window.localStorage.getItem('qcd-checkins');
+        if (stored) {
+            const checkins: string[] = JSON.parse(stored);
+            setIsCheckedIn(Array.isArray(checkins) && checkins.includes(event.id));
+        }
     } catch (error) {
+        console.warn("Error reading check-ins from localStorage", error);
         setIsCheckedIn(false);
     }
   }, [event.id]);
 
-  const handleCheckIn = () => {
+  const handleCheckIn = (e: React.MouseEvent) => {
+    e.preventDefault(); 
+    e.stopPropagation();
+    
     try {
-        const checkins: string[] = JSON.parse(window.localStorage.getItem('qcd-checkins') || '[]');
+        const stored = window.localStorage.getItem('qcd-checkins');
+        const checkins: string[] = stored ? JSON.parse(stored) : [];
+        
         let newCheckins: string[];
         if (checkins.includes(event.id)) {
             newCheckins = checkins.filter(id => id !== event.id);
         } else {
             newCheckins = [...checkins, event.id];
         }
+        
         window.localStorage.setItem('qcd-checkins', JSON.stringify(newCheckins));
         setIsCheckedIn(!isCheckedIn);
     } catch (error) {
         console.error("Failed to update check-ins", error);
+        alert("Não foi possível salvar sua presença localmente.");
     }
   };
 
@@ -52,6 +65,7 @@ const EventCard: React.FC<EventCardProps> = ({ event, compact = false }) => {
           <img 
             src={event.image} 
             alt={event.title} 
+            loading="lazy"
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
           <div className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-md text-xs font-bold text-primary-900 uppercase tracking-wide shadow-sm">
@@ -109,6 +123,7 @@ const EventCard: React.FC<EventCardProps> = ({ event, compact = false }) => {
                   : 'text-slate-400 hover:text-red-600 hover:bg-red-50'
               }`}
               title={isCheckedIn ? "Presença confirmada!" : "Confirmar presença"}
+              aria-label={isCheckedIn ? "Cancelar presença" : "Confirmar presença"}
             >
               {isCheckedIn ? (
                 <>
@@ -122,10 +137,7 @@ const EventCard: React.FC<EventCardProps> = ({ event, compact = false }) => {
                 </>
               )}
             </button>
-            <button className="p-2 text-slate-400 hover:text-primary-600 hover:bg-primary-50 rounded-full transition-colors" title="Lembrar-me">
-              <Bell className="w-4 h-4" />
-            </button>
-            <button className="p-2 text-slate-400 hover:text-primary-600 hover:bg-primary-50 rounded-full transition-colors" title="Compartilhar">
+            <button className="p-2 text-slate-400 hover:text-primary-600 hover:bg-primary-50 rounded-full transition-colors" title="Compartilhar" aria-label="Compartilhar evento">
               <Share2 className="w-4 h-4" />
             </button>
           </div>

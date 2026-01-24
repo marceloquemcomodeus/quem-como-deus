@@ -2,8 +2,9 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, MapPin, Calendar, Users, BookOpen, User, Church, PlusCircle, Home, Sparkles, Cross, Loader2 } from 'lucide-react';
+import { Menu, X, MapPin, Calendar, Users, BookOpen, User, Church, PlusCircle, Home, Sparkles, Book, Loader2 } from 'lucide-react';
 import { useData } from '../contexts/DataContext';
+import { APP_VERSION } from '../version';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -24,7 +25,7 @@ const Sidebar: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen, o
       ] 
     },
     { title: 'Espiritualidade', items: [
-        { name: 'Liturgia Diária', path: '/liturgia', icon: <Cross size={18}/> },
+        { name: 'Liturgia Diária', path: '/liturgia', icon: <Book size={18}/> },
         { name: 'Santo do Dia', path: '/santo-do-dia', icon: <Sparkles size={18}/> },
         { name: 'Conteúdo e Formação', path: '/conteudo', icon: <BookOpen size={18}/> },
       ]
@@ -260,6 +261,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           <div className="border-t border-primary-800 pt-6 text-center text-xs text-primary-100/70 flex flex-col justify-center items-center gap-3">
             <div className="flex flex-col sm:flex-row justify-center items-center gap-2 sm:gap-4">
               <span>&copy; {new Date().getFullYear()} Quem Como Deus. Ad Majorem Dei Gloriam.</span>
+              <span className="hidden sm:inline text-primary-600">|</span>
+              <span className="opacity-50">v{APP_VERSION}</span>
               <span className="hidden sm:inline text-primary-600">|</span>
               <Link to="/login" className="hover:text-gold-400 transition-colors">Acesso Admin</Link>
             </div>
